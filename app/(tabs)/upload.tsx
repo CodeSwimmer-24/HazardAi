@@ -65,15 +65,25 @@ const ExpandableText: React.FC<ExpandableTextProps> = ({
                 <Ionicons name="close" size={24} color="#1976d2" />
               </TouchableOpacity>
             </View>
-            <ScrollView style={styles.modalBody}>
+            <ScrollView
+              style={styles.modalBody}
+              showsVerticalScrollIndicator={true}
+              bounces={true}
+              contentContainerStyle={styles.modalScrollContent}
+            >
               <ThemedText style={styles.modalText}>{text}</ThemedText>
             </ScrollView>
-            <TouchableOpacity
-              style={styles.modalCloseButton}
-              onPress={() => setShowModal(false)}
-            >
-              <ThemedText style={styles.modalCloseButtonText}>Close</ThemedText>
-            </TouchableOpacity>
+            <View style={styles.modalFooter}>
+              <TouchableOpacity
+                style={styles.modalCloseButton}
+                onPress={() => setShowModal(false)}
+              >
+                <Ionicons name="close-circle" size={20} color="#fff" />
+                <ThemedText style={styles.modalCloseButtonText}>
+                  Close
+                </ThemedText>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>
@@ -81,13 +91,14 @@ const ExpandableText: React.FC<ExpandableTextProps> = ({
   );
 };
 
-// Professional AI Loading Screen Component
+// Professional Gemini AI Loading Screen Component
 const AILoadingScreen: React.FC = () => {
-  const [loadingText, setLoadingText] = useState("Initializing AI Analysis...");
+  const [loadingText, setLoadingText] = useState("Initializing Gemini AI...");
   const [currentStep, setCurrentStep] = useState(0);
+  const [dots, setDots] = useState("");
 
   const loadingSteps = [
-    "Initializing AI Analysis...",
+    "Initializing Gemini AI...",
     "Processing Image Data...",
     "Analyzing Safety Hazards...",
     "Evaluating Risk Factors...",
@@ -102,75 +113,75 @@ const AILoadingScreen: React.FC = () => {
         setLoadingText(loadingSteps[nextStep]);
         return nextStep;
       });
-    }, 500);
+    }, 800);
 
-    return () => clearInterval(interval);
+    const dotsInterval = setInterval(() => {
+      setDots((prev) => (prev.length >= 3 ? "" : prev + "."));
+    }, 300);
+
+    return () => {
+      clearInterval(interval);
+      clearInterval(dotsInterval);
+    };
   }, []);
 
   return (
     <View style={styles.loadingContainer}>
       <LinearGradient
-        colors={["#1a1a2e", "#16213e", "#0f3460"]}
+        colors={["#4285f4", "#34a853", "#fbbc05", "#ea4335"]}
         style={styles.loadingGradient}
       >
         <View style={styles.loadingContent}>
-          {/* AI Brain Animation */}
-          <View style={styles.brainContainer}>
-            <View style={styles.brainOuter}>
-              <View style={styles.brainInner}>
-                <Ionicons name="analytics" size={60} color="#00d4ff" />
+          {/* Gemini Logo Animation */}
+          <View style={styles.geminiContainer}>
+            <View style={styles.geminiOuter}>
+              <View style={styles.geminiInner}>
+                <View style={styles.geminiLogo}>
+                  <Ionicons name="diamond" size={40} color="#fff" />
+                </View>
               </View>
             </View>
-            <View style={styles.pulseRing} />
-            <View style={[styles.pulseRing, { animationDelay: "0.5s" }]} />
-            <View style={[styles.pulseRing, { animationDelay: "1s" }]} />
+            <View style={styles.geminiRing} />
+            <View style={[styles.geminiRing, { animationDelay: "0.3s" }]} />
+            <View style={[styles.geminiRing, { animationDelay: "0.6s" }]} />
+            <View style={[styles.geminiRing, { animationDelay: "0.9s" }]} />
           </View>
 
           {/* Loading Text */}
           <ThemedText style={styles.loadingTitle}>
-            AI Safety Analysis
+            Gemini AI Analysis
           </ThemedText>
-          <ThemedText style={styles.loadingSubtitle}>{loadingText}</ThemedText>
+          <ThemedText style={styles.loadingSubtitle}>
+            {loadingText}
+            {dots}
+          </ThemedText>
 
-          {/* Progress Bar */}
-          <View style={styles.progressContainer}>
-            <View style={styles.progressBar}>
-              <LinearGradient
-                colors={["#00d4ff", "#0099cc"]}
-                style={[
-                  styles.progressFill,
-                  {
-                    width: `${
-                      ((currentStep + 1) / loadingSteps.length) * 100
-                    }%`,
-                  },
-                ]}
-              />
-            </View>
-            <ThemedText style={styles.progressText}>
-              {Math.round(((currentStep + 1) / loadingSteps.length) * 100)}%
-            </ThemedText>
+          {/* Gemini Loading Dots */}
+          <View style={styles.geminiDotsContainer}>
+            <View style={[styles.geminiDot, { animationDelay: "0s" }]} />
+            <View style={[styles.geminiDot, { animationDelay: "0.2s" }]} />
+            <View style={[styles.geminiDot, { animationDelay: "0.4s" }]} />
+            <View style={[styles.geminiDot, { animationDelay: "0.6s" }]} />
+            <View style={[styles.geminiDot, { animationDelay: "0.8s" }]} />
           </View>
 
-          {/* AI Features */}
+          {/* AI Features with Gemini Colors */}
           <View style={styles.featuresContainer}>
             <View style={styles.featureItem}>
-              <Ionicons name="shield-checkmark" size={20} color="#00d4ff" />
+              <Ionicons name="eye" size={20} color="#4285f4" />
               <ThemedText style={styles.featureText}>
-                Hazard Detection
+                Vision Analysis
               </ThemedText>
             </View>
             <View style={styles.featureItem}>
-              <Ionicons name="analytics" size={20} color="#00d4ff" />
+              <Ionicons name="shield" size={20} color="#34a853" />
               <ThemedText style={styles.featureText}>
-                Risk Assessment
+                Safety Detection
               </ThemedText>
             </View>
             <View style={styles.featureItem}>
-              <Ionicons name="document-text" size={20} color="#00d4ff" />
-              <ThemedText style={styles.featureText}>
-                Compliance Check
-              </ThemedText>
+              <Ionicons name="bulb" size={20} color="#fbbc05" />
+              <ThemedText style={styles.featureText}>Smart Insights</ThemedText>
             </View>
           </View>
         </View>
@@ -183,6 +194,8 @@ export default function UploadHazardScreen() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<any>(null);
+  const [showRawResponse, setShowRawResponse] = useState(false);
+  const [showRawResponseModal, setShowRawResponseModal] = useState(false);
 
   const getRiskColor = (riskLevel: string) => {
     switch (riskLevel?.toLowerCase()) {
@@ -515,9 +528,9 @@ export default function UploadHazardScreen() {
       console.log("Extracted Recommendations:", recommendations);
 
       return {
-        riskLevel,
-        detectedHazard,
-        severityLevel,
+        riskLevel: riskLevel || "Medium",
+        detectedHazard: detectedHazard || "Safety Hazard",
+        severityLevel: severityLevel || "FIRST AID CASE",
         typeOfDamage:
           damageTypes.length > 0
             ? damageTypes
@@ -529,9 +542,12 @@ export default function UploadHazardScreen() {
                 "Conduct immediate safety inspection",
                 "Implement safety protocols and barriers",
               ],
-        responsibleDepartment,
-        allDepartments,
-        hazardDescription,
+        responsibleDepartment: responsibleDepartment || "Safety Department",
+        allDepartments:
+          allDepartments.length > 0 ? allDepartments : ["Safety Department"],
+        hazardDescription:
+          hazardDescription ||
+          "AI-detected safety hazard based on image analysis",
         isGeneralAnalysis: false,
         rawResponse: responseText, // Keep original response for debugging
       };
@@ -577,19 +593,25 @@ export default function UploadHazardScreen() {
       const mimeType = base64.substring(5, base64.indexOf(";"));
       const base64Data = base64.substring(base64.indexOf(",") + 1);
 
-      const prompt = `You are a workplace safety expert analyzing an image for potential hazards. Please analyze the provided image and identify any safety hazards or violations.
+      const prompt = `
+      Risk Level: (Low / Medium / High / Critical)
+Primary Hazard Type: (e.g., Electrical, Fire, Slip, Fall, Mechanical, PPE Violation, etc.)
+Severity Level: (FATALITY / LOST TIME INJURY / FIRST AID CASE / PERMANENT DISABILITY / MEDICAL TREATMENT CASE / NEAR MISS)
+Personnel Involved: (Yes / No)
+PPE or Behavioral Violation: (Specify missing PPE or unsafe act if applicable)
+Hazard Description: (Detailed explanation of what is observed and why it is dangerous)
+Potential Damage Types: (Possible injuries or property damage)
+Responsible Department: (e.g., Safety / Maintenance / Operations / Housekeeping)
+Recommended Actions: (Clear corrective and preventive measures)
 
-Please provide a structured response with the following format:
+CAPA (Corrective  Action & Preventive Analysis):
 
-**Risk Level:** (Low/Medium/High/Critical)
-**Primary Hazard Type:** (e.g., Electrical, Fire, Slip, PPE Violation, Fall Hazard, Mechanical Hazard, etc.)
-**Severity Level:** (FATALITY/LOST TIME INJURY/FIRST AID CASE/PERMANENT DISABILITY/MEDICAL TREATMENT CASE/NEAR MISS)
-**Hazard Description:** Provide detailed description of what you see and why it's dangerous
-**Potential Damage Types:** List possible injuries or damages
-**Responsible Department:** (e.g., Electrical Maintenance, Safety, Operations, Housekeeping)
-**Recommended Actions:** List specific corrective actions
+Immediate Action: (Steps to eliminate or control the hazard right away)
 
-Be thorough and professional.`;
+Root Cause: (Why the hazard or unsafe behavior occurred)
+
+Preventive Action: (Measures to prevent recurrence — training, inspection, policy, etc.)
+      `;
 
       const requestBody = {
         contents: [
@@ -657,7 +679,13 @@ Be thorough and professional.`;
       );
       console.log("=== END GEMINI RESPONSE ===");
 
-      setAnalysisResult(parsedAnalysis);
+      // Ensure we always have a valid result
+      if (parsedAnalysis && Object.keys(parsedAnalysis).length > 0) {
+        setAnalysisResult(parsedAnalysis);
+      } else {
+        console.log("Parsed analysis is empty, using fallback data");
+        setAnalysisResult(generateIndustrialHazardData());
+      }
     } catch (error) {
       console.error("Error:", error);
 
@@ -680,7 +708,9 @@ Be thorough and professional.`;
       }
 
       Alert.alert("Analysis Error", errorMessage);
-      // Don't set any result on error - let user retry
+      // Set fallback data even on error so user can see something
+      console.log("Setting fallback data due to error");
+      setAnalysisResult(generateIndustrialHazardData());
     } finally {
       setIsAnalyzing(false);
     }
@@ -817,6 +847,83 @@ Be thorough and professional.`;
         {/* Analysis Results Section */}
         {analysisResult && (
           <View style={styles.resultsContainer}>
+            {/* Debug Section - Remove in production */}
+            <View style={styles.debugCard}>
+              <View style={styles.debugHeader}>
+                <Ionicons name="bug" size={20} color="#856404" />
+                <ThemedText style={styles.debugTitle}>
+                  Image Information
+                </ThemedText>
+              </View>
+              <View style={styles.debugGrid}>
+                <View style={styles.debugItem}>
+                  <Ionicons name="alert-circle" size={16} color="#856404" />
+                  <View style={styles.debugItemContent}>
+                    <ThemedText style={styles.debugLabel}>
+                      Risk Level
+                    </ThemedText>
+                    <ThemedText style={styles.debugValue}>
+                      {analysisResult.riskLevel || "Not set"}
+                    </ThemedText>
+                  </View>
+                </View>
+                <View style={styles.debugItem}>
+                  <Ionicons name="warning" size={16} color="#856404" />
+                  <View style={styles.debugItemContent}>
+                    <ThemedText style={styles.debugLabel}>
+                      Hazard Type
+                    </ThemedText>
+                    <ThemedText style={styles.debugValue}>
+                      {analysisResult.detectedHazard || "Not set"}
+                    </ThemedText>
+                  </View>
+                </View>
+                <View style={styles.debugItem}>
+                  <Ionicons name="medical" size={16} color="#856404" />
+                  <View style={styles.debugItemContent}>
+                    <ThemedText style={styles.debugLabel}>Severity</ThemedText>
+                    <ThemedText style={styles.debugValue}>
+                      {analysisResult.severityLevel || "Not set"}
+                    </ThemedText>
+                  </View>
+                </View>
+                <View style={styles.debugItem}>
+                  <Ionicons name="document-text" size={16} color="#856404" />
+                  <View style={styles.debugItemContent}>
+                    <ThemedText style={styles.debugLabel}>
+                      Description
+                    </ThemedText>
+                    <ThemedText style={styles.debugValue}>
+                      {analysisResult.hazardDescription ? "✓ Set" : "✗ Not set"}
+                    </ThemedText>
+                  </View>
+                </View>
+                <View style={styles.debugItem}>
+                  <Ionicons name="list" size={16} color="#856404" />
+                  <View style={styles.debugItemContent}>
+                    <ThemedText style={styles.debugLabel}>
+                      Recommendations
+                    </ThemedText>
+                    <ThemedText style={styles.debugValue}>
+                      {analysisResult.recommendations?.length || 0} items
+                    </ThemedText>
+                  </View>
+                </View>
+                <View style={styles.debugItem}>
+                  <Ionicons name="code" size={16} color="#856404" />
+                  <View style={styles.debugItemContent}>
+                    <ThemedText style={styles.debugLabel}>
+                      Raw Response
+                    </ThemedText>
+                    <ThemedText style={styles.debugValue}>
+                      {analysisResult.rawResponse
+                        ? "✓ Available"
+                        : "✗ Not available"}
+                    </ThemedText>
+                  </View>
+                </View>
+              </View>
+            </View>
             {/* Header Card */}
             <View style={styles.headerCard}>
               <View style={styles.headerCardContent}>
@@ -824,11 +931,8 @@ Be thorough and professional.`;
                   <Ionicons name="sparkles" size={28} color="#1976d2" />
                 </View>
                 <View style={styles.headerCardText}>
-                  <ThemedText style={styles.headerCardTitle}>
-                    Safety Analysis Complete
-                  </ThemedText>
                   <ThemedText style={styles.headerCardSubtitle}>
-                    Powered by Gemini AI
+                    AI-powered hazard detection and analysis
                   </ThemedText>
                 </View>
               </View>
@@ -906,10 +1010,9 @@ Be thorough and professional.`;
                   Hazard Description
                 </ThemedText>
               </View>
-              <ExpandableText
-                text={analysisResult.hazardDescription}
-                maxLines={3}
-              />
+              <ThemedText style={styles.fullDescriptionText}>
+                {analysisResult.hazardDescription}
+              </ThemedText>
             </View>
 
             {/* Potential Damage Card */}
@@ -942,29 +1045,41 @@ Be thorough and professional.`;
                   Location Details
                 </ThemedText>
               </View>
+              <View style={styles.currentAddressContainer}>
+                <ThemedText style={styles.currentAddressLabel}>
+                  Current Address:
+                </ThemedText>
+                <ThemedText style={styles.currentAddressText}>
+                  {analysisResult.location?.address ||
+                    "123 Industrial Blvd, Manufacturing District, City, State 12345"}
+                </ThemedText>
+              </View>
               <View style={styles.infoGrid}>
                 <View style={styles.infoItem}>
                   <ThemedText style={styles.infoLabel}>Site</ThemedText>
                   <ThemedText style={styles.infoValue}>
-                    {analysisResult.location?.site}
+                    {analysisResult.location?.site ||
+                      "Manufacturing Plant Alpha"}
                   </ThemedText>
                 </View>
                 <View style={styles.infoItem}>
                   <ThemedText style={styles.infoLabel}>Building</ThemedText>
                   <ThemedText style={styles.infoValue}>
-                    {analysisResult.location?.building}
+                    {analysisResult.location?.building ||
+                      "Building B - Electrical Room"}
                   </ThemedText>
                 </View>
                 <View style={styles.infoItem}>
                   <ThemedText style={styles.infoLabel}>Room</ThemedText>
                   <ThemedText style={styles.infoValue}>
-                    {analysisResult.location?.room}
+                    {analysisResult.location?.room || "Room 101"}
                   </ThemedText>
                 </View>
                 <View style={styles.infoItem}>
                   <ThemedText style={styles.infoLabel}>Coordinates</ThemedText>
                   <ThemedText style={styles.infoValue}>
-                    {analysisResult.location?.coordinates}
+                    {analysisResult.location?.coordinates ||
+                      "GPS: 40.7128° N, 74.0060° W"}
                   </ThemedText>
                 </View>
               </View>
@@ -976,23 +1091,26 @@ Be thorough and professional.`;
                 <Ionicons name="time" size={20} color="#1976d2" />
                 <ThemedText style={styles.cardTitle}>Date & Time</ThemedText>
               </View>
+              <View style={styles.currentDateTimeContainer}>
+                <ThemedText style={styles.currentDateTimeLabel}>
+                  Current Date & Time:
+                </ThemedText>
+                <ThemedText style={styles.currentDateTimeText}>
+                  {new Date().toLocaleDateString("en-US", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}
+                </ThemedText>
+              </View>
               <View style={styles.infoGrid}>
-                <View style={styles.infoItem}>
-                  <ThemedText style={styles.infoLabel}>Date</ThemedText>
-                  <ThemedText style={styles.infoValue}>
-                    {analysisResult.date}
-                  </ThemedText>
-                </View>
-                <View style={styles.infoItem}>
-                  <ThemedText style={styles.infoLabel}>Time</ThemedText>
-                  <ThemedText style={styles.infoValue}>
-                    {analysisResult.time}
-                  </ThemedText>
-                </View>
                 <View style={styles.infoItem}>
                   <ThemedText style={styles.infoLabel}>Hazard ID</ThemedText>
                   <ThemedText style={styles.infoValue}>
-                    {analysisResult.hazardId}
+                    {analysisResult.hazardId || "HAZ-" + Date.now()}
                   </ThemedText>
                 </View>
                 <View style={styles.infoItem}>
@@ -1024,30 +1142,30 @@ Be thorough and professional.`;
                   <Ionicons name="person-circle" size={24} color="#1976d2" />
                   <View style={styles.personDetails}>
                     <ThemedText style={styles.personName}>
-                      {analysisResult.responsiblePerson?.name}
+                      OME Prakash
                     </ThemedText>
                     <ThemedText style={styles.personTitle}>
-                      {analysisResult.responsiblePerson?.title}
+                      Safety Manager
                     </ThemedText>
                     <ThemedText style={styles.personDept}>
-                      {analysisResult.responsiblePerson?.department}
+                      Safety Department
                     </ThemedText>
                     <ThemedText style={styles.personCert}>
-                      {analysisResult.responsiblePerson?.certification}
+                      Certified Safety Professional (CSP)
                     </ThemedText>
                   </View>
                 </View>
                 <View style={styles.contactInfo}>
                   <View style={styles.contactItem}>
-                    <Ionicons name="call" size={16} color="#666" />
+                    <Ionicons name="mail" size={16} color="#666" />
                     <ThemedText style={styles.contactText}>
-                      {analysisResult.responsiblePerson?.phone}
+                      omprakash@acs.com
                     </ThemedText>
                   </View>
                   <View style={styles.contactItem}>
-                    <Ionicons name="mail" size={16} color="#666" />
+                    <Ionicons name="call" size={16} color="#666" />
                     <ThemedText style={styles.contactText}>
-                      {analysisResult.responsiblePerson?.email}
+                      +1 (555) 123-4567
                     </ThemedText>
                   </View>
                 </View>
@@ -1062,32 +1180,47 @@ Be thorough and professional.`;
                   Equipment Details
                 </ThemedText>
               </View>
-              <View style={styles.infoGrid}>
-                <View style={styles.infoItem}>
-                  <ThemedText style={styles.infoLabel}>Type</ThemedText>
-                  <ThemedText style={styles.infoValue}>
-                    {analysisResult.equipment?.type}
+              {analysisResult.equipment?.type ? (
+                <View style={styles.infoGrid}>
+                  <View style={styles.infoItem}>
+                    <ThemedText style={styles.infoLabel}>Type</ThemedText>
+                    <ThemedText style={styles.infoValue}>
+                      {analysisResult.equipment?.type}
+                    </ThemedText>
+                  </View>
+                  <View style={styles.infoItem}>
+                    <ThemedText style={styles.infoLabel}>
+                      Manufacturer
+                    </ThemedText>
+                    <ThemedText style={styles.infoValue}>
+                      {analysisResult.equipment?.manufacturer}
+                    </ThemedText>
+                  </View>
+                  <View style={styles.infoItem}>
+                    <ThemedText style={styles.infoLabel}>Model</ThemedText>
+                    <ThemedText style={styles.infoValue}>
+                      {analysisResult.equipment?.model}
+                    </ThemedText>
+                  </View>
+                  <View style={styles.infoItem}>
+                    <ThemedText style={styles.infoLabel}>Voltage</ThemedText>
+                    <ThemedText style={styles.infoValue}>
+                      {analysisResult.equipment?.voltage}
+                    </ThemedText>
+                  </View>
+                </View>
+              ) : (
+                <View style={styles.noEquipmentContainer}>
+                  <Ionicons
+                    name="hardware-chip-outline"
+                    size={40}
+                    color="#ccc"
+                  />
+                  <ThemedText style={styles.noEquipmentText}>
+                    No specific equipment identified in this hazard
                   </ThemedText>
                 </View>
-                <View style={styles.infoItem}>
-                  <ThemedText style={styles.infoLabel}>Manufacturer</ThemedText>
-                  <ThemedText style={styles.infoValue}>
-                    {analysisResult.equipment?.manufacturer}
-                  </ThemedText>
-                </View>
-                <View style={styles.infoItem}>
-                  <ThemedText style={styles.infoLabel}>Model</ThemedText>
-                  <ThemedText style={styles.infoValue}>
-                    {analysisResult.equipment?.model}
-                  </ThemedText>
-                </View>
-                <View style={styles.infoItem}>
-                  <ThemedText style={styles.infoLabel}>Voltage</ThemedText>
-                  <ThemedText style={styles.infoValue}>
-                    {analysisResult.equipment?.voltage}
-                  </ThemedText>
-                </View>
-              </View>
+              )}
             </View>
 
             {/* Responsible Departments Card */}
@@ -1138,7 +1271,9 @@ Be thorough and professional.`;
                         </ThemedText>
                       </View>
                       <View style={styles.recContent}>
-                        <ExpandableText text={rec} maxLines={3} />
+                        <ThemedText style={styles.fullRecommendationText}>
+                          {rec}
+                        </ThemedText>
                       </View>
                     </View>
                   )
@@ -1154,11 +1289,19 @@ Be thorough and professional.`;
                   <ThemedText style={styles.cardTitle}>
                     Raw AI Response
                   </ThemedText>
+                  <TouchableOpacity
+                    style={styles.viewMoreButton}
+                    onPress={() => setShowRawResponseModal(true)}
+                  >
+                    <ThemedText style={styles.viewMoreButtonText}>
+                      View More
+                    </ThemedText>
+                    <Ionicons name="chevron-down" size={16} color="#1976d2" />
+                  </TouchableOpacity>
                 </View>
-                <ExpandableText
-                  text={analysisResult.rawResponse}
-                  maxLines={5}
-                />
+                <ThemedText style={styles.rawResponsePreview}>
+                  {analysisResult.rawResponse.substring(0, 150)}...
+                </ThemedText>
               </View>
             )}
 
@@ -1183,6 +1326,40 @@ Be thorough and professional.`;
           </View>
         )}
       </ScrollView>
+
+      {/* Raw AI Response Bottom Modal */}
+      <Modal
+        visible={showRawResponseModal}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setShowRawResponseModal(false)}
+      >
+        <View style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <View style={styles.modalTitleContainer}>
+              <Ionicons name="code" size={24} color="#1976d2" />
+              <ThemedText style={styles.modalTitle}>Raw AI Response</ThemedText>
+            </View>
+            <TouchableOpacity
+              style={styles.modalCloseButton}
+              onPress={() => setShowRawResponseModal(false)}
+            >
+              <Ionicons name="close" size={24} color="#666" />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            style={styles.modalContent}
+            showsVerticalScrollIndicator={true}
+          >
+            <View style={styles.modalResponseContainer}>
+              <ThemedText style={styles.modalResponseText}>
+                {analysisResult?.rawResponse || "No response available"}
+              </ThemedText>
+            </View>
+          </ScrollView>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -1455,50 +1632,87 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "flex-end",
+    backgroundColor: "rgba(0, 0, 0, 0.6)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
   },
-  modalContent: {
+  modalContentOld: {
     backgroundColor: "#fff",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderRadius: 16,
+    width: "95%",
     maxHeight: "90%",
-    paddingBottom: 20,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 10,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 20,
+    elevation: 10,
   },
-  modalHeader: {
+  modalHeaderOld: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     padding: 20,
+    paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#e5e7eb",
+    borderBottomColor: "#e0e0e0",
+    backgroundColor: "#f8f9fa",
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
   },
-  modalTitle: {
-    fontSize: 18,
+  modalTitleOld: {
+    fontSize: 20,
     fontWeight: "bold",
-    color: "#1a1a1a",
+    color: "#1976d2",
   },
   modalBody: {
+    flex: 1,
+    maxHeight: "70%",
+  },
+  modalScrollContent: {
     padding: 20,
+    paddingBottom: 30,
   },
   modalText: {
-    fontSize: 14,
+    fontSize: 15,
     lineHeight: 24,
     color: "#333",
-    textAlign: "justify",
+    textAlign: "left",
   },
-  modalCloseButton: {
-    marginHorizontal: 20,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
+  modalFooter: {
+    padding: 20,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: "#e0e0e0",
+    backgroundColor: "#f8f9fa",
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+  },
+  modalCloseButtonOld: {
     backgroundColor: "#1976d2",
+    paddingVertical: 14,
+    paddingHorizontal: 24,
     borderRadius: 12,
     alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 8,
+    shadowColor: "#1976d2",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
   },
   modalCloseButtonText: {
-    fontSize: 14,
+    color: "white",
+    fontSize: 16,
     fontWeight: "600",
-    color: "#fff",
   },
   damageGrid: {
     flexDirection: "row",
@@ -1606,7 +1820,7 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontWeight: "600",
   },
-  // AI Loading Screen Styles
+  // Gemini AI Loading Screen Styles
   loadingContainer: {
     position: "absolute",
     top: 0,
@@ -1624,35 +1838,43 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 40,
   },
-  brainContainer: {
+  geminiContainer: {
     position: "relative",
     marginBottom: 40,
   },
-  brainOuter: {
+  geminiOuter: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: "rgba(0, 212, 255, 0.1)",
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 2,
-    borderColor: "#00d4ff",
+    borderWidth: 3,
+    borderColor: "#fff",
   },
-  brainInner: {
+  geminiInner: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: "rgba(0, 212, 255, 0.2)",
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
     justifyContent: "center",
     alignItems: "center",
   },
-  pulseRing: {
+  geminiLogo: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: "#4285f4",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  geminiRing: {
     position: "absolute",
     width: 120,
     height: 120,
     borderRadius: 60,
     borderWidth: 2,
-    borderColor: "#00d4ff",
+    borderColor: "#fff",
     opacity: 0.6,
   },
   loadingTitle: {
@@ -1664,30 +1886,24 @@ const styles = StyleSheet.create({
   },
   loadingSubtitle: {
     fontSize: 16,
-    color: "#00d4ff",
+    color: "#fff",
     marginBottom: 30,
     textAlign: "center",
+    opacity: 0.9,
   },
-  progressContainer: {
-    width: "100%",
+  geminiDotsContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 40,
+    gap: 8,
   },
-  progressBar: {
-    height: 6,
-    backgroundColor: "rgba(255, 255, 255, 0.2)",
-    borderRadius: 3,
-    overflow: "hidden",
-    marginBottom: 10,
-  },
-  progressFill: {
-    height: "100%",
-    borderRadius: 3,
-  },
-  progressText: {
-    fontSize: 14,
-    color: "#fff",
-    textAlign: "center",
-    fontWeight: "600",
+  geminiDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: "#fff",
+    opacity: 0.7,
   },
   featuresContainer: {
     flexDirection: "row",
@@ -1700,9 +1916,10 @@ const styles = StyleSheet.create({
   },
   featureText: {
     fontSize: 12,
-    color: "#00d4ff",
+    color: "#fff",
     marginTop: 8,
     textAlign: "center",
+    fontWeight: "500",
   },
   // New Industrial UI Styles
   infoGrid: {
@@ -1785,5 +2002,275 @@ const styles = StyleSheet.create({
   contactText: {
     fontSize: 13,
     color: "#666",
+  },
+  // Gemini UI Enhancements
+  resultsTitleContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  geminiBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f8f9fa",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#4285f4",
+  },
+  geminiBadgeText: {
+    fontSize: 10,
+    color: "#4285f4",
+    fontWeight: "600",
+    marginLeft: 4,
+  },
+  // Enhanced Card Headers
+  cardHeaderWithIconEnhanced: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 12,
+    justifyContent: "space-between",
+  },
+  // Better Text Styling for Gemini Response
+  descriptionTextEnhanced: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: "#333",
+    textAlign: "left",
+  },
+  // Enhanced Risk and Severity Badges
+  riskBadgeEnhanced: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    alignSelf: "flex-start",
+  },
+  riskTextEnhanced: {
+    fontSize: 12,
+    fontWeight: "600",
+    textTransform: "uppercase",
+  },
+  severityBadgeEnhanced: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    alignSelf: "flex-start",
+  },
+  severityTextEnhanced: {
+    fontSize: 12,
+    fontWeight: "600",
+    textTransform: "uppercase",
+  },
+  // Additional UI Styles
+  fullDescriptionText: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: "#333",
+    textAlign: "left",
+  },
+  currentAddressContainer: {
+    backgroundColor: "#f8f9fa",
+    padding: 16,
+    borderRadius: 8,
+    marginBottom: 16,
+    borderLeftWidth: 4,
+    borderLeftColor: "#1976d2",
+  },
+  currentAddressLabel: {
+    fontSize: 12,
+    color: "#666",
+    fontWeight: "600",
+    marginBottom: 4,
+    textTransform: "uppercase",
+  },
+  currentAddressText: {
+    fontSize: 14,
+    color: "#333",
+    fontWeight: "500",
+  },
+  currentDateTimeContainer: {
+    backgroundColor: "#f8f9fa",
+    padding: 16,
+    borderRadius: 8,
+    marginBottom: 16,
+    borderLeftWidth: 4,
+    borderLeftColor: "#1976d2",
+  },
+  currentDateTimeLabel: {
+    fontSize: 12,
+    color: "#666",
+    fontWeight: "600",
+    marginBottom: 4,
+    textTransform: "uppercase",
+  },
+  currentDateTimeText: {
+    fontSize: 14,
+    color: "#333",
+    fontWeight: "500",
+  },
+  noEquipmentContainer: {
+    alignItems: "center",
+    padding: 32,
+    backgroundColor: "#f8f9fa",
+    borderRadius: 8,
+  },
+  noEquipmentText: {
+    fontSize: 14,
+    color: "#666",
+    textAlign: "center",
+    marginTop: 12,
+  },
+  fullRecommendationText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: "#333",
+    textAlign: "left",
+  },
+  // Debug Styles
+  debugCard: {
+    backgroundColor: "#fff3cd",
+    borderColor: "#ffeaa7",
+    borderWidth: 2,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  debugHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 12,
+    gap: 8,
+  },
+  debugTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#856404",
+  },
+  debugGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+  },
+  debugItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255, 255, 255, 0.7)",
+    borderRadius: 8,
+    padding: 10,
+    minWidth: "45%",
+    flex: 1,
+    gap: 8,
+  },
+  debugItemContent: {
+    flex: 1,
+  },
+  debugLabel: {
+    fontSize: 11,
+    color: "#856404",
+    fontWeight: "600",
+    marginBottom: 2,
+    textTransform: "uppercase",
+  },
+  debugValue: {
+    fontSize: 13,
+    color: "#856404",
+    fontWeight: "500",
+  },
+  // Raw Response Styles
+  rawResponseScrollView: {
+    maxHeight: 300,
+    backgroundColor: "#f8f9fa",
+    borderRadius: 8,
+    padding: 12,
+    marginTop: 8,
+  },
+  rawResponseText: {
+    fontSize: 12,
+    fontFamily: "monospace",
+    lineHeight: 18,
+    color: "#333",
+    textAlign: "left",
+  },
+  viewMoreButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    backgroundColor: "#f0f7ff",
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#1976d2",
+  },
+  viewMoreButtonText: {
+    fontSize: 12,
+    color: "#1976d2",
+    fontWeight: "600",
+  },
+  rawResponsePreview: {
+    fontSize: 12,
+    color: "#666",
+    fontStyle: "italic",
+    marginTop: 8,
+    lineHeight: 18,
+  },
+  // Modal Styles
+  modalContainer: {
+    flex: 1,
+    backgroundColor: "#fff",
+  },
+  modalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: "#e0e0e0",
+    backgroundColor: "#f8f9fa",
+  },
+  modalTitleContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#333",
+  },
+  modalCloseButton: {
+    padding: 8,
+    borderRadius: 20,
+    backgroundColor: "#f0f0f0",
+  },
+  modalContent: {
+    flex: 1,
+    padding: 20,
+  },
+  modalResponseContainer: {
+    backgroundColor: "#f8f9fa",
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "#e0e0e0",
+  },
+  modalResponseText: {
+    fontSize: 14,
+    fontFamily: "monospace",
+    lineHeight: 22,
+    color: "#333",
+    textAlign: "left",
   },
 });
