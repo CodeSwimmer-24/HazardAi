@@ -16,10 +16,10 @@ import {
 
 const API_CONFIG = {
   GEMINI_API_URL:
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-  GEMINI_API_KEY: "AIzaSyBL2KdQEvigee24zx0cuZEKwpPMIL7rbG4",
-  MODEL: "gemini-2.5-flash",
-  MAX_TOKENS: 2048,
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+  GEMINI_API_KEY: "AIzaSyCYNdNYsit-8B6FtPPJb6IS5Qx4dsrdNLA",
+  MODEL: "gemini-2.0-flash",
+  MAX_TOKENS: 8192,
 };
 
 const IS_API_KEY_CONFIGURED =
@@ -91,14 +91,38 @@ const ExpandableText: React.FC<ExpandableTextProps> = ({
   );
 };
 
-// Professional Gemini AI Loading Screen Component
+// Format raw AI response into styled lines
+const formatRawResponse = (raw: string) => {
+  if (!raw) return [];
+
+  return raw
+    .split(/\n|\\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((line, idx) => {
+      const cleaned = line
+        .replace(/\*/g, "")
+        .replace(/^\-\s*/, "")
+        .trim();
+      const isHeader =
+        /^[A-Za-z].*:\s*$/.test(cleaned) ||
+        (/^[A-Z\s]+$/.test(cleaned) && cleaned.length <= 40);
+      return {
+        id: idx,
+        text: cleaned.replace(/:$/, ""),
+        isHeader,
+      };
+    });
+};
+
+// Professional AI Loading Screen Component
 const AILoadingScreen: React.FC = () => {
-  const [loadingText, setLoadingText] = useState("Initializing Gemini AI...");
+  const [loadingText, setLoadingText] = useState("Booting Hazard AI core...");
   const [currentStep, setCurrentStep] = useState(0);
   const [dots, setDots] = useState("");
 
   const loadingSteps = [
-    "Initializing Gemini AI...",
+    "Booting Hazard AI core...",
     "Processing Image Data...",
     "Analyzing Safety Hazards...",
     "Evaluating Risk Factors...",
@@ -128,11 +152,11 @@ const AILoadingScreen: React.FC = () => {
   return (
     <View style={styles.loadingContainer}>
       <LinearGradient
-        colors={["#4285f4", "#34a853", "#fbbc05", "#ea4335"]}
+        colors={["#0f172a", "#1d3b6b", "#13324b"]}
         style={styles.loadingGradient}
       >
         <View style={styles.loadingContent}>
-          {/* Gemini Logo Animation */}
+          {/* Hazard AI Logo Animation */}
           <View style={styles.geminiContainer}>
             <View style={styles.geminiOuter}>
               <View style={styles.geminiInner}>
@@ -149,14 +173,14 @@ const AILoadingScreen: React.FC = () => {
 
           {/* Loading Text */}
           <ThemedText style={styles.loadingTitle}>
-            Gemini AI Analysis
+            Hazard AI Analysis
           </ThemedText>
           <ThemedText style={styles.loadingSubtitle}>
             {loadingText}
             {dots}
           </ThemedText>
 
-          {/* Gemini Loading Dots */}
+          {/* Animated Loading Dots */}
           <View style={styles.geminiDotsContainer}>
             <View style={[styles.geminiDot, { animationDelay: "0s" }]} />
             <View style={[styles.geminiDot, { animationDelay: "0.2s" }]} />
@@ -165,22 +189,22 @@ const AILoadingScreen: React.FC = () => {
             <View style={[styles.geminiDot, { animationDelay: "0.8s" }]} />
           </View>
 
-          {/* AI Features with Gemini Colors */}
+          {/* AI Features */}
           <View style={styles.featuresContainer}>
             <View style={styles.featureItem}>
-              <Ionicons name="eye" size={20} color="#4285f4" />
+              <Ionicons name="eye" size={20} color="#38bdf8" />
               <ThemedText style={styles.featureText}>
                 Vision Analysis
               </ThemedText>
             </View>
             <View style={styles.featureItem}>
-              <Ionicons name="shield" size={20} color="#34a853" />
+              <Ionicons name="shield" size={20} color="#34d399" />
               <ThemedText style={styles.featureText}>
                 Safety Detection
               </ThemedText>
             </View>
             <View style={styles.featureItem}>
-              <Ionicons name="bulb" size={20} color="#fbbc05" />
+              <Ionicons name="bulb" size={20} color="#f97316" />
               <ThemedText style={styles.featureText}>Smart Insights</ThemedText>
             </View>
           </View>
@@ -196,6 +220,9 @@ export default function UploadHazardScreen() {
   const [analysisResult, setAnalysisResult] = useState<any>(null);
   const [showRawResponse, setShowRawResponse] = useState(false);
   const [showRawResponseModal, setShowRawResponseModal] = useState(false);
+  const formattedRawResponse = analysisResult?.rawResponse
+    ? formatRawResponse(analysisResult.rawResponse)
+    : [];
 
   const getRiskColor = (riskLevel: string) => {
     switch (riskLevel?.toLowerCase()) {
@@ -563,7 +590,7 @@ export default function UploadHazardScreen() {
     if (!IS_API_KEY_CONFIGURED) {
       Alert.alert(
         "API Key Required",
-        "Please configure your Gemini API key in the code to use AI analysis.",
+        "Please configure your AI analysis API key in the code to use this feature.",
         [{ text: "OK" }]
       );
       return;
@@ -646,7 +673,37 @@ Preventive Action: (Measures to prevent recurrence — training, inspection, pol
       );
 
       if (!apiResponse.ok) {
-        throw new Error(`API Error: ${apiResponse.status}`);
+        // Try to get error details from response
+        let errorDetails = `API Error: ${apiResponse.status}`;
+        const contentType = apiResponse.headers.get("content-type");
+        try {
+          if (contentType && contentType.includes("application/json")) {
+            const errorData = await apiResponse.json();
+            console.error(
+              "API Error Response:",
+              JSON.stringify(errorData, null, 2)
+            );
+            if (errorData.error) {
+              errorDetails = `API Error ${apiResponse.status}: ${
+                errorData.error.message ||
+                errorData.error.code ||
+                "Unknown error"
+              }`;
+            } else if (errorData.message) {
+              errorDetails = `API Error ${apiResponse.status}: ${errorData.message}`;
+            }
+          } else {
+            const errorText = await apiResponse.text();
+            console.error("API Error Response (text):", errorText);
+            errorDetails = `API Error ${
+              apiResponse.status
+            }: ${errorText.substring(0, 200)}`;
+          }
+        } catch (e) {
+          console.error("Failed to parse error response:", e);
+          errorDetails = `API Error ${apiResponse.status}: Failed to parse error response`;
+        }
+        throw new Error(errorDetails);
       }
 
       const data = await apiResponse.json();
@@ -704,6 +761,17 @@ Preventive Action: (Measures to prevent recurrence — training, inspection, pol
           errorMessage = "API access denied. Please check your API key.";
         } else if (error.message.includes("API Error: 429")) {
           errorMessage = "Rate limit exceeded. Please try again later.";
+        } else if (error.message.includes("API Error: 503")) {
+          errorMessage =
+            "Service temporarily unavailable. The API may be down or the model name is incorrect. Please try again later or check the model name.";
+        } else if (error.message.includes("API Error: 404")) {
+          errorMessage =
+            "Model not found. Please check if the model name is correct.";
+        } else if (error.message.includes("API Error")) {
+          // Show the actual API error message if available
+          errorMessage = error.message
+            .replace("API Error", "API Error")
+            .substring(0, 200);
         }
       }
 
@@ -1282,26 +1350,57 @@ Preventive Action: (Measures to prevent recurrence — training, inspection, pol
             </View>
 
             {/* Raw Response Card (for debugging) */}
-            {analysisResult.rawResponse && (
-              <View style={styles.detailCard}>
-                <View style={styles.cardHeaderWithIcon}>
-                  <Ionicons name="code" size={20} color="#666" />
-                  <ThemedText style={styles.cardTitle}>
-                    Raw AI Response
-                  </ThemedText>
+            {formattedRawResponse.length > 0 && (
+              <View style={styles.rawResponseCard}>
+                <View style={styles.rawResponseHeader}>
+                  <View style={styles.rawResponseHeaderLeft}>
+                    <View style={styles.rawResponseIconContainer}>
+                      <Ionicons name="code" size={18} color="#1976d2" />
+                    </View>
+                    <View>
+                      <ThemedText style={styles.rawResponseTitle}>
+                        AI Detailed Response
+                      </ThemedText>
+                      <ThemedText style={styles.rawResponseSubtitle}>
+                        {analysisResult.rawResponse.length} characters
+                      </ThemedText>
+                    </View>
+                  </View>
                   <TouchableOpacity
-                    style={styles.viewMoreButton}
+                    style={styles.rawResponseViewButton}
                     onPress={() => setShowRawResponseModal(true)}
                   >
-                    <ThemedText style={styles.viewMoreButtonText}>
-                      View More
+                    <Ionicons name="expand" size={16} color="#1976d2" />
+                    <ThemedText style={styles.rawResponseViewButtonText}>
+                      View Full
                     </ThemedText>
-                    <Ionicons name="chevron-down" size={16} color="#1976d2" />
                   </TouchableOpacity>
                 </View>
-                <ThemedText style={styles.rawResponsePreview}>
-                  {analysisResult.rawResponse.substring(0, 150)}...
-                </ThemedText>
+                <View style={styles.rawResponsePreviewContainer}>
+                  <ScrollView
+                    style={styles.rawResponsePreviewScroll}
+                    nestedScrollEnabled={true}
+                    showsVerticalScrollIndicator={false}
+                  >
+                    {formattedRawResponse.slice(0, 8).map((line) => (
+                      <ThemedText
+                        key={line.id}
+                        style={
+                          line.isHeader
+                            ? styles.rawResponseHeaderText
+                            : styles.rawResponseLineText
+                        }
+                      >
+                        {line.isHeader ? line.text.toUpperCase() : line.text}
+                      </ThemedText>
+                    ))}
+                    {formattedRawResponse.length > 8 && (
+                      <ThemedText style={styles.rawResponseMoreText}>
+                        +{formattedRawResponse.length - 8} more lines
+                      </ThemedText>
+                    )}
+                  </ScrollView>
+                </View>
               </View>
             )}
 
@@ -1337,25 +1436,69 @@ Preventive Action: (Measures to prevent recurrence — training, inspection, pol
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View style={styles.modalTitleContainer}>
-              <Ionicons name="code" size={24} color="#1976d2" />
-              <ThemedText style={styles.modalTitle}>Raw AI Response</ThemedText>
+              <View style={styles.modalIconContainer}>
+                <Ionicons name="code" size={22} color="#1976d2" />
+              </View>
+              <View>
+                <ThemedText style={styles.modalTitle}>
+                  Raw AI Response
+                </ThemedText>
+                <ThemedText style={styles.modalSubtitle}>
+                  Full response from AI analysis
+                </ThemedText>
+              </View>
             </View>
             <TouchableOpacity
               style={styles.modalCloseButton}
               onPress={() => setShowRawResponseModal(false)}
             >
-              <Ionicons name="close" size={24} color="#666" />
+              <Ionicons name="close" size={22} color="#666" />
             </TouchableOpacity>
           </View>
 
           <ScrollView
             style={styles.modalContent}
             showsVerticalScrollIndicator={true}
+            contentContainerStyle={styles.modalContentContainer}
           >
             <View style={styles.modalResponseContainer}>
-              <ThemedText style={styles.modalResponseText}>
-                {analysisResult?.rawResponse || "No response available"}
-              </ThemedText>
+              <View style={styles.modalResponseHeader}>
+                <ThemedText style={styles.modalResponseLabel}>
+                  Response Content
+                </ThemedText>
+                <View style={styles.modalResponseMeta}>
+                  <Ionicons name="document-text" size={14} color="#666" />
+                  <ThemedText style={styles.modalResponseMetaText}>
+                    {formattedRawResponse.length} lines
+                  </ThemedText>
+                </View>
+              </View>
+              <View style={styles.modalResponseContent}>
+                <ScrollView
+                  style={styles.modalResponseScroll}
+                  nestedScrollEnabled
+                  showsVerticalScrollIndicator
+                >
+                  {formattedRawResponse.length > 0 ? (
+                    formattedRawResponse.map((line) => (
+                      <ThemedText
+                        key={line.id}
+                        style={
+                          line.isHeader
+                            ? styles.modalResponseHeaderText
+                            : styles.modalResponseLineText
+                        }
+                      >
+                        {line.isHeader ? line.text.toUpperCase() : line.text}
+                      </ThemedText>
+                    ))
+                  ) : (
+                    <ThemedText style={styles.modalResponseLineText}>
+                      No response available
+                    </ThemedText>
+                  )}
+                </ScrollView>
+              </View>
             </View>
           </ScrollView>
         </View>
@@ -1820,7 +1963,7 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontWeight: "600",
   },
-  // Gemini AI Loading Screen Styles
+  // AI Loading Screen Styles
   loadingContainer: {
     position: "absolute",
     top: 0,
@@ -1828,6 +1971,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     zIndex: 1000,
+    backgroundColor: "rgba(2, 6, 23, 0.92)",
   },
   loadingGradient: {
     flex: 1,
@@ -1846,7 +1990,7 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 3,
@@ -1864,7 +2008,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: "#4285f4",
+    backgroundColor: "#2563eb",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1874,8 +2018,8 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 60,
     borderWidth: 2,
-    borderColor: "#fff",
-    opacity: 0.6,
+    borderColor: "rgba(255, 255, 255, 0.35)",
+    opacity: 0.8,
   },
   loadingTitle: {
     fontSize: 28,
@@ -1902,8 +2046,8 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: "#fff",
-    opacity: 0.7,
+    backgroundColor: "#38bdf8",
+    opacity: 0.85,
   },
   featuresContainer: {
     flexDirection: "row",
@@ -2003,7 +2147,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#666",
   },
-  // Gemini UI Enhancements
+  // AI UI Enhancements
   resultsTitleContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -2032,7 +2176,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     justifyContent: "space-between",
   },
-  // Better Text Styling for Gemini Response
+  // Better Text Styling for AI Response
   descriptionTextEnhanced: {
     fontSize: 14,
     lineHeight: 20,
@@ -2188,42 +2332,95 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   // Raw Response Styles
-  rawResponseScrollView: {
-    maxHeight: 300,
-    backgroundColor: "#f8f9fa",
-    borderRadius: 8,
-    padding: 12,
-    marginTop: 8,
+  rawResponseCard: {
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: "#e8f4f8",
   },
-  rawResponseText: {
-    fontSize: 12,
-    fontFamily: "monospace",
-    lineHeight: 18,
-    color: "#333",
-    textAlign: "left",
+  rawResponseHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
   },
-  viewMoreButton: {
+  rawResponseHeaderLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    backgroundColor: "#f0f7ff",
-    borderRadius: 6,
+    flex: 1,
+  },
+  rawResponseIconContainer: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    backgroundColor: "#e3f2fd",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
+  },
+  rawResponseTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#1a1a1a",
+    marginBottom: 2,
+  },
+  rawResponseSubtitle: {
+    fontSize: 11,
+    color: "#666",
+    fontWeight: "500",
+  },
+  rawResponseViewButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: "#e3f2fd",
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: "#1976d2",
   },
-  viewMoreButtonText: {
-    fontSize: 12,
+  rawResponseViewButtonText: {
+    fontSize: 13,
     color: "#1976d2",
     fontWeight: "600",
   },
-  rawResponsePreview: {
+  rawResponsePreviewContainer: {
+    backgroundColor: "#f8f9fa",
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "#dde3f0",
+    maxHeight: 220,
+    overflow: "hidden",
+  },
+  rawResponsePreviewScroll: {
+    maxHeight: 220,
+  },
+  rawResponseHeaderText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#1f3c68",
+    marginBottom: 6,
+    letterSpacing: 0.5,
+  },
+  rawResponseLineText: {
     fontSize: 12,
-    color: "#666",
-    fontStyle: "italic",
-    marginTop: 8,
+    fontFamily: "monospace",
     lineHeight: 18,
+    color: "#2d3748",
+    marginBottom: 6,
+  },
+  rawResponseMoreText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#1976d2",
   },
   // Modal Styles
   modalContainer: {
@@ -2235,42 +2432,117 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingVertical: 16,
+    paddingVertical: 18,
     borderBottomWidth: 1,
     borderBottomColor: "#e0e0e0",
     backgroundColor: "#f8f9fa",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 3,
   },
   modalTitleContainer: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    flex: 1,
+  },
+  modalIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: "#e3f2fd",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#333",
+    color: "#1a1a1a",
+    marginBottom: 2,
+  },
+  modalSubtitle: {
+    fontSize: 12,
+    color: "#666",
+    fontWeight: "500",
   },
   modalCloseButton: {
-    padding: 8,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: "#f0f0f0",
+    justifyContent: "center",
+    alignItems: "center",
   },
   modalContent: {
     flex: 1,
+  },
+  modalContentContainer: {
     padding: 20,
+    flexGrow: 1,
   },
   modalResponseContainer: {
-    backgroundColor: "#f8f9fa",
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: "#fff",
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: "#e0e0e0",
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+    flex: 1,
   },
-  modalResponseText: {
+  modalResponseHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: "#f8f9fa",
+    borderBottomWidth: 1,
+    borderBottomColor: "#e0e0e0",
+  },
+  modalResponseLabel: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#666",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  modalResponseMeta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  modalResponseMetaText: {
+    fontSize: 12,
+    color: "#666",
+    fontWeight: "500",
+  },
+  modalResponseContent: {
+    backgroundColor: "#f8f9fa",
+    flex: 1,
+  },
+  modalResponseScroll: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+  },
+  modalResponseHeaderText: {
     fontSize: 14,
+    fontWeight: "700",
+    color: "#1f3c68",
+    marginBottom: 10,
+    letterSpacing: 0.5,
+  },
+  modalResponseLineText: {
+    fontSize: 13,
     fontFamily: "monospace",
-    lineHeight: 22,
-    color: "#333",
-    textAlign: "left",
+    lineHeight: 21,
+    color: "#1f2937",
+    marginBottom: 10,
   },
 });
